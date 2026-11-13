@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscripción · Escuela Tacet</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --fondo: #f4f5f8; --superficie: #ffffff; --texto: #1c2233; --suave: #667085; --borde: #e3e6ec;
+      --primario: #3b3f8f; --primario-suave: #ecedf8; --ok: #157f3d; --ok-suave: #e5f5eb;
+      --aviso: #a15c07; --aviso-suave: #fdf3e2; --error: #b42318; --error-suave: #fdecea; --radio: 12px;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fondo: #12141c; --superficie: #1b1e29; --texto: #e8eaf2; --suave: #9aa1b5; --borde: #2c3040;
+        --primario: #8f94ff; --primario-suave: #262a4a; --ok: #5fd08a; --ok-suave: #173323; --aviso: #f0b45a;
+        --aviso-suave: #3a2c14; --error: #ff8a80; --error-suave: #3b1d1b; }
+      .boton.primario { color: #12141c; }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+    button, input, select, textarea { font: inherit; color: var(--texto); }
+    input, select, textarea { font-size: 16px; }
+    input::placeholder, textarea::placeholder { color: var(--suave); opacity: 1; }
+    .contenedor { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+    header { text-align: center; margin: 8px 0 16px; }
+    .logo { width: 150px; height: auto; mix-blend-mode: multiply; }
+    /* En oscuro: el azul marino del logo pasa a claro y su fondo blanco desaparece
+       (va después de la regla de arriba para que no la pise). */
+    @media (prefers-color-scheme: dark) { .logo { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; } }
+    header h1 { font-size: 20px; margin: 6px 0 0; }
+    .suave { color: var(--suave); }
+    .pequeno { font-size: 13px; }
+    .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; margin-bottom: 12px; }
+    .tarjeta h2 { font-size: 17px; margin: 0 0 10px; }
+    .tarjeta h3 { font-size: 15px; margin: 0 0 8px; }
+    .boton { border: 1px solid var(--borde); background: var(--superficie); border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+    .boton.primario { background: var(--primario); border-color: var(--primario); color: #fff; font-weight: 600; }
+    .boton.enlace { border: 0; background: none; color: var(--primario); padding: 6px 0; }
+    .boton:disabled { opacity: .6; }
+    .pasos { display: flex; gap: 6px; margin-bottom: 14px; }
+    .pasos span { flex: 1; height: 4px; border-radius: 999px; background: var(--borde); }
+    .pasos span.hecho { background: var(--primario); }
+    .campo { display: grid; gap: 4px; margin-bottom: 12px; }
+    .campo label, .campo .etiqueta { font-size: 13px; font-weight: 600; }
+    .campo input, .campo select, .campo textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); }
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    @media (max-width: 480px) { .dos { grid-template-columns: 1fr; } }
+    .eleccion { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--borde); border-radius: 10px;
+      margin-bottom: 8px; cursor: pointer; background: var(--superficie); }
+    .eleccion:has(input:checked) { border-color: var(--primario); background: var(--primario-suave); }
+    .eleccion input { margin-top: 4px; }
+    /* Las casillas y opciones no son campos de texto: su tamaño de siempre. */
+    .campo input[type=radio], .campo input[type=checkbox], .eleccion input, .casilla input { width: auto; padding: 0; border: 0; flex: none; }
+    .casilla { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+    .casilla input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+    .aviso { background: var(--aviso-suave); color: var(--texto); border-radius: 10px; padding: 12px 14px; margin: 10px 0; white-space: pre-line; }
+    .nota-error { background: var(--error-suave); color: var(--error); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+    .pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .pie .boton.primario { margin-left: auto; }
+    .precio { font-weight: 600; white-space: nowrap; }
+    .resumen dt { font-size: 13px; color: var(--suave); }
+    .resumen dd { margin: 0 0 8px; }
+    details summary { cursor: pointer; color: var(--primario); }
+    .legal { font-size: 13px; color: var(--suave); white-space: pre-line; margin-top: 8px; }
+    .hecho-final { text-align: center; padding: 28px 18px; }
+    .hecho-final .marca { font-size: 40px; color: var(--ok); }
+    .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .preline { white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <img class="logo" src="logo.png" alt="Escuela Tacet">
+      <h1 id="titulo">Inscripción</h1>
+    </header>
+    <div id="app"></div>
+  </div>
+
+<script>
+// La página está fuera de Google: lee las opciones y envía la inscripción a la
+// API de Apps Script sin cookies, así las cuentas de Google del navegador no molestan.
+const API = 'https://script.google.com/macros/s/AKfycbyaJseAShOSCAmxvFL4_tZcnK34FaZBVAQ_zonEDLS27BjWqlcpFQrk13eTVjMWS_THaw/exec';
+let D = { abierta: false, centros: [] };
+const app = document.getElementById('app');
+const PASOS = 4;
+const ORIGENES = ['Ya era alumno/a de Tacet', 'Me lo recomendó otra familia', 'El colegio o el AMPA', 'Instagram', 'Google Maps', 'Otro'];
+
+const estado = {
+  paso: 1, error: '', enviando: false,
+  centroId: '',
+  socioAmpa: '',
+  alumnos: [nuevoAlumno()],
+  tutor: { nombre: '', apellidos: '', dni: '', domicilio: '', cp: '', email: '', telefono: '' },
+  contacto: { nombre: '', apellidos: '', email: '', telefono: '' }, conContacto: false,
+  normas: false, privacidad: false, fotos: '', promociones: false, origen: '', comentarios: '', web: ''
+};
+
+function nuevoAlumno() { return { nombre: '', apellidos: '', nacimiento: '', curso: '', opcionId: '', minutos: '', preferencia: '', pasado: '', experiencia: '' }; }
+
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const euros = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+const fecha = f => f ? f.split('-').reverse().join('/') : '';
+const centro = () => (D.centros || []).find(c => c.id === estado.centroId);
+const opcionDe = a => centro() ? centro().opciones.find(o => o.id === a.opcionId) : null;
+const recargo = () => centro() && centro().recargoAmpa !== '' && estado.socioAmpa === 'No' ? Number(centro().recargoAmpa) || 0 : 0;
+const precioTexto = p => (p.minutos ? p.minutos + ' min/semana · ' : '') + euros(p.precio) + '/mes';
+
+// Lo que paga la familia al mes: cada alumno con su precio y, si no son socios del AMPA, el recargo una vez.
+function mensualidad() {
+  const lineas = estado.alumnos.map(a => {
+    const o = opcionDe(a); if (!o) return null;
+    const p = o.precios.length === 1 ? o.precios[0] : o.precios.find(x => String(x.minutos) === String(a.minutos));
+    return p ? { texto: (a.nombre || 'Alumno/a') + ' · ' + o.opcion + (p.minutos ? ' ' + p.minutos + ' min' : '') + (o.completo ? ' (lista de espera)' : ''), precio: p.precio, espera: o.completo } : null;
+  }).filter(Boolean);
+  if (!lineas.length) return '';
+  const r = recargo();
+  const total = lineas.filter(l => !l.espera).reduce((s, l) => s + l.precio, 0) + (lineas.some(l => !l.espera) ? r : 0);
+  return `<table style="width:100%;border-collapse:collapse;margin:4px 0 8px">
+    ${lineas.map(l => `<tr><td>${esc(l.texto)}</td><td style="text-align:right" class="precio">${euros(l.precio)}/mes</td></tr>`).join('')}
+    ${r ? `<tr><td>No socios del AMPA (una vez por familia)</td><td style="text-align:right" class="precio">+${euros(r)}/mes</td></tr>` : ''}
+    ${lineas.length > 1 || r ? `<tr><td style="border-top:1px solid var(--borde);padding-top:4px"><strong>Total al mes</strong>${lineas.some(l => l.espera) ? ' <span class="suave pequeno">(sin la lista de espera)</span>' : ''}</td>
+      <td style="text-align:right;border-top:1px solid var(--borde);padding-top:4px" class="precio">${euros(total)}/mes</td></tr>` : ''}
+  </table>`;
+}
+
+function matricula() {
+  let total = 0;
+  const partes = [];
+  ['Individual', 'Grupal'].forEach(tipo => {
+    const n = estado.alumnos.filter(a => opcionDe(a) && opcionDe(a).tipo === tipo && !opcionDe(a).completo).length;
+    if (!n) return;
+    const m = D.matricula[tipo];
+    let importe = n === 1 ? m.uno : m.familia;
+    const conDescuento = m.descuento && m.hasta && D.hoy <= m.hasta;
+    if (conDescuento) importe = importe * (100 - m.descuento) / 100;
+    total += importe;
+    partes.push((tipo === 'Individual' ? 'clases individuales' : 'clases grupales') + ': ' + euros(importe) +
+      (n > 1 ? ' por ' + n + ' alumnos de la familia' : '') + (conDescuento ? ' (con ' + m.descuento + ' % de descuento por inscribirte antes del ' + fecha(m.hasta) + ')' : ''));
+  });
+  return { total, partes };
+}
+
+/* ---------- Pintar ---------- */
+
+function pintar() {
+  if (!D.abierta || !(D.centros || []).some(c => c.opciones.length)) {
+    app.innerHTML = `<div class="tarjeta preline">${esc(D.cerrada)}</div>`;
+    return;
+  }
+  document.getElementById('titulo').textContent = 'Inscripción · Curso ' + (D.curso || '');
+  if (estado.paso === 5) {
+    app.innerHTML = `<div class="tarjeta hecho-final"><div class="marca">✓</div><h2>¡Inscripción recibida!</h2>
+      <p class="preline">${esc(D.final)}</p>
+      <p class="suave pequeno">Cuando tengamos organizados los horarios, te escribiremos a ${esc(estado.tutor.email)} con el tuyo y la forma de pagar la matrícula para reservar la plaza.</p></div>`;
+    window.scrollTo(0, 0);
+    return;
+  }
+  const barra = `<div class="pasos">${Array.from({ length: PASOS }, (_, i) => `<span class="${i < estado.paso ? 'hecho' : ''}"></span>`).join('')}</div>`;
+  const vistas = { 1: pasoCentro, 2: pasoAlumnos, 3: pasoFamilia, 4: pasoFinal };
+  app.innerHTML = barra + vistas[estado.paso]() +
+    (estado.error ? `<div class="nota-error" role="alert">${esc(estado.error)}</div>` : '') +
+    `<div class="pie">
+      ${estado.paso > 1 ? '<button type="button" class="boton" id="atras">Atrás</button>' : ''}
+      <button type="button" class="boton primario" id="siguiente" ${estado.enviando ? 'disabled' : ''}>${estado.paso < PASOS ? 'Siguiente' : (estado.enviando ? 'Enviando…' : 'Enviar inscripción')}</button>
+    </div>
+    <input class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true" data-k="web" value="">`;
+  enlazar();
+}
+
+function pasoCentro() {
+  const c = centro();
+  return `<div class="tarjeta">
+    <p class="preline" style="margin-top:0">${esc(D.intro)}</p>
+    <h2>¿Dónde serán las clases?</h2>
+    ${D.centros.map(x => `<label class="eleccion"><input type="radio" name="centro" value="${esc(x.id)}" ${x.id === estado.centroId ? 'checked' : ''}>
+      <span><strong>${esc(x.nombre)}</strong></span></label>`).join('')}
+    ${c && c.aviso ? `<div class="aviso">${esc(c.aviso)}</div>` : ''}
+  </div>`;
+}
+
+function pasoAlumnos() {
+  const c = centro();
+  return `${c.recargoAmpa !== '' ? `<div class="tarjeta">
+      <h3>¿Sois socios del AMPA?</h3>
+      ${[['Sí', 'Sí, somos socios'], ['No', 'No somos socios <span class="precio">(+' + euros(Number(c.recargoAmpa)) + '/mes por familia)</span>']].map(([v, t]) =>
+        `<label class="eleccion"><input type="radio" name="socio" value="${v}" ${estado.socioAmpa === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}
+      <p class="suave pequeno" style="margin:4px 0 0">Si no sois socios, se suman ${euros(Number(c.recargoAmpa))} al mes a la familia, una sola vez aunque haya varios alumnos o actividades.</p>
+    </div>` : ''}
+    ${estado.alumnos.map((a, i) => tarjetaAlumno(a, i, c)).join('')}
+    <button type="button" class="boton" id="otroAlumno" style="width:100%;margin-bottom:12px">+ Añadir otro alumno o alumna de la familia</button>`;
+}
+
+function tarjetaAlumno(a, i, c) {
+  const o = opcionDe(a);
+  const k = campo => `data-k="alumnos.${i}.${campo}"`;
+  return `<div class="tarjeta">
+    <h2>Alumno/a ${i + 1}${i ? ` <button type="button" class="boton enlace pequeno" data-quitar="${i}" style="float:right">Quitar</button>` : ''}</h2>
+    <div class="dos">
+      <div class="campo"><label>Nombre</label><input ${k('nombre')} value="${esc(a.nombre)}" autocomplete="off"></div>
+      <div class="campo"><label>Apellido/s</label><input ${k('apellidos')} value="${esc(a.apellidos)}" autocomplete="off"></div>
+      <div class="campo"><label>Fecha de nacimiento</label><input type="date" ${k('nacimiento')} value="${esc(a.nacimiento)}" max="${D.hoy}"></div>
+      ${c.pideCurso ? `<div class="campo"><label>Curso escolar (número y letra)</label><input ${k('curso')} value="${esc(a.curso)}" placeholder="Ej.: 3º B"></div>` : ''}
+    </div>
+    <div class="campo"><label>Actividad</label>
+      <select ${k('opcionId')} data-repintar="1"><option value="">Elige…</option>
+        ${c.opciones.map(x => `<option value="${esc(x.id)}" ${x.id === a.opcionId ? 'selected' : ''}>${esc(x.opcion)}${x.horario ? ' · ' + esc(x.horario) : ''}${x.precios.length === 1 ? ' · ' + precioTexto(x.precios[0]) : ''}${x.completo ? ' · COMPLETO (lista de espera)' : ''}</option>`).join('')}
+      </select></div>
+    ${o && o.precios.length > 1 ? `<div class="campo"><span class="etiqueta">Duración por semana / precio al mes</span>
+      ${o.precios.map(p => `<label class="eleccion"><input type="radio" name="min${i}" value="${p.minutos}" ${String(a.minutos) === String(p.minutos) ? 'checked' : ''}>
+        <span class="precio">${precioTexto(p)}</span></label>`).join('')}</div>` : ''}
+    ${o && o.completo ? `<div class="aviso">Este grupo está completo. Puedes inscribirte igualmente y te apuntamos en la <strong>lista de espera</strong>: te avisaremos en cuanto haya plaza. No pagarás matrícula hasta entonces.</div>`
+      : o && o.tipo === 'Grupal' ? `<p class="suave pequeno" style="margin-top:0">Actividad en grupo: se abrirá si hay alumnos suficientes.</p>` : ''}
+    ${o && !o.horario ? `<div class="campo"><label>Preferencias de horario${D.curso ? ' para el curso ' + esc(D.curso) : ''}</label>
+      <textarea ${k('preferencia')} rows="2" placeholder="Días y horas que os vienen bien">${esc(a.preferencia)}</textarea></div>` : ''}
+    ${c.pideExperiencia ? `<div class="campo"><label>Horario del curso pasado (si lo hubiera)</label><input ${k('pasado')} value="${esc(a.pasado)}"></div>
+      <div class="campo"><label>Experiencia previa, si la hubiera (brevemente)</label><textarea ${k('experiencia')} rows="2">${esc(a.experiencia)}</textarea></div>` : ''}
+  </div>`;
+}
+
+function pasoFamilia() {
+  const t = estado.tutor, c = estado.contacto;
+  const k = (g, campo) => `data-k="${g}.${campo}"`;
+  return `<div class="tarjeta">
+    <h2>Persona a la que se factura</h2>
+    <p class="suave pequeno" style="margin-top:0">Padre, madre o tutor/a legal. Si el alumno o la alumna es mayor de edad y paga sus clases, pon sus datos.</p>
+    <div class="dos">
+      <div class="campo"><label>Nombre</label><input ${k('tutor', 'nombre')} value="${esc(t.nombre)}" autocomplete="given-name"></div>
+      <div class="campo"><label>Apellido/s</label><input ${k('tutor', 'apellidos')} value="${esc(t.apellidos)}" autocomplete="family-name"></div>
+      <div class="campo"><label>DNI o NIE</label><input ${k('tutor', 'dni')} value="${esc(t.dni)}" autocomplete="off"></div>
+      <div class="campo"><label>Teléfono</label><input type="tel" ${k('tutor', 'telefono')} value="${esc(t.telefono)}" autocomplete="tel"></div>
+    </div>
+    <div class="campo"><label>Email</label><input type="email" ${k('tutor', 'email')} value="${esc(t.email)}" autocomplete="email"></div>
+    <div class="dos">
+      <div class="campo"><label>Domicilio</label><input ${k('tutor', 'domicilio')} value="${esc(t.domicilio)}" autocomplete="street-address"></div>
+      <div class="campo"><label>Código postal</label><input inputmode="numeric" maxlength="5" ${k('tutor', 'cp')} value="${esc(t.cp)}" autocomplete="postal-code"></div>
+    </div>
+  </div>
+  <div class="tarjeta">
+    <label class="casilla"><input type="checkbox" id="conContacto" ${estado.conContacto ? 'checked' : ''}>
+      <span>Añadir otra persona de contacto <span class="suave pequeno">(si no es la misma a la que se factura)</span></span></label>
+    ${estado.conContacto ? `<div class="dos">
+      <div class="campo"><label>Nombre</label><input ${k('contacto', 'nombre')} value="${esc(c.nombre)}"></div>
+      <div class="campo"><label>Apellido/s</label><input ${k('contacto', 'apellidos')} value="${esc(c.apellidos)}"></div>
+      <div class="campo"><label>Email</label><input type="email" ${k('contacto', 'email')} value="${esc(c.email)}"></div>
+      <div class="campo"><label>Teléfono</label><input type="tel" ${k('contacto', 'telefono')} value="${esc(c.telefono)}"></div>
+    </div>` : ''}
+  </div>`;
+}
+
+function pasoFinal() {
+  const c = centro();
+  const m = matricula();
+  return `<div class="tarjeta">
+    <h2>Matrícula y forma de pago</h2>
+    ${c.pago ? `<p class="preline" style="margin-top:0">${esc(c.pago)}</p>` : ''}
+    ${mensualidad()}
+    <p>Ahora no tienes que pagar nada. Cuando tengamos organizados los horarios te escribiremos con el tuyo, y la plaza quedará reservada al abonar la
+      <strong>matrícula (no reembolsable)</strong> en los ${D.plazo} días siguientes${m.partes.length ? ': ' + m.partes.map(esc).join('; ') + (m.partes.length > 1 ? '. Total: ' + euros(m.total) : '') : ''}.</p>
+  </div>
+  <div class="tarjeta">
+    <h2>Consentimientos</h2>
+    ${c.normas ? `<label class="casilla"><input type="checkbox" data-k="normas" ${estado.normas ? 'checked' : ''}>
+      <span>He leído la información y acepto las normas de la Escuela Tacet expuestas en el documento <a href="${esc(c.normas)}" target="_blank" rel="noopener">«Información y normas del curso ${esc(D.curso)}»</a>.</span></label>` : ''}
+    <div class="campo" style="margin-top:12px"><span class="etiqueta">${esc(D.fotos)}</span>
+      ${['Sí', 'No'].map(v => `<label class="eleccion"><input type="radio" name="fotos" value="${v}" ${estado.fotos === v ? 'checked' : ''}><span>${v === 'Sí' ? 'Sí, doy mi consentimiento' : 'No'}</span></label>`).join('')}</div>
+    <label class="casilla"><input type="checkbox" data-k="promociones" ${estado.promociones ? 'checked' : ''}><span>${esc(D.promociones)} <span class="suave pequeno">(opcional)</span></span></label>
+    <label class="casilla"><input type="checkbox" data-k="privacidad" ${estado.privacidad ? 'checked' : ''}><span>He leído y acepto la información sobre protección de datos.</span></label>
+    <details><summary class="pequeno">Leer la información sobre protección de datos</summary><div class="legal">${esc(D.privacidad)}</div></details>
+  </div>
+  <div class="tarjeta">
+    <div class="campo"><label>¿Cómo nos conociste?</label>
+      <select data-k="origen"><option value="">Elige…</option>${ORIGENES.map(o => `<option ${estado.origen === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    <div class="campo"><label>Si tienes algo que te gustaría comentarnos, puedes escribirlo aquí</label>
+      <textarea data-k="comentarios" rows="3">${esc(estado.comentarios)}</textarea></div>
+  </div>`;
+}
+
+/* ---------- Datos y navegación ---------- */
+
+function poner(ruta, valor) {
+  const partes = ruta.split('.');
+  let o = estado;
+  partes.slice(0, -1).forEach(p => { o = o[p]; });
+  o[partes[partes.length - 1]] = valor;
+}
+
+function enlazar() {
+  app.querySelectorAll('[data-k]').forEach(el => {
+    const evento = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input';
+    el.addEventListener(evento, () => {
+      poner(el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
+      if (el.dataset.repintar) { estado.alumnos[Number(el.dataset.k.split('.')[1])].minutos = ''; estado.error = ''; pintar(); }
+    });
+  });
+  app.querySelectorAll('input[name="centro"]').forEach(el => el.addEventListener('change', () => {
+    if (estado.centroId !== el.value) { estado.alumnos.forEach(a => { a.opcionId = ''; a.minutos = ''; }); estado.socioAmpa = ''; }
+    estado.centroId = el.value; estado.error = ''; pintar();
+  }));
+  app.querySelectorAll('input[name="socio"]').forEach(el => el.addEventListener('change', () => { estado.socioAmpa = el.value; estado.error = ''; pintar(); }));
+  app.querySelectorAll('input[name^="min"]').forEach(el => el.addEventListener('change', () => { estado.alumnos[Number(el.name.slice(3))].minutos = el.value; }));
+  app.querySelectorAll('input[name="fotos"]').forEach(el => el.addEventListener('change', () => { estado.fotos = el.value; }));
+  app.querySelectorAll('[data-quitar]').forEach(el => el.addEventListener('click', () => { estado.alumnos.splice(Number(el.dataset.quitar), 1); pintar(); }));
+  const otro = document.getElementById('otroAlumno');
+  if (otro) otro.addEventListener('click', () => {
+    const anterior = estado.alumnos[estado.alumnos.length - 1];
+    estado.alumnos.push(Object.assign(nuevoAlumno(), { apellidos: anterior ? anterior.apellidos : '' }));
+    pintar();
+  });
+  const conContacto = document.getElementById('conContacto');
+  if (conContacto) conContacto.addEventListener('change', () => { estado.conContacto = conContacto.checked; pintar(); });
+  const atras = document.getElementById('atras');
+  if (atras) atras.addEventListener('click', () => { estado.paso--; estado.error = ''; pintar(); window.scrollTo(0, 0); });
+  document.getElementById('siguiente').addEventListener('click', siguiente);
+}
+
+// Igual que en el servidor: DNI y NIE con su letra; pasaporte u otros documentos, se aceptan.
+function dniValido(valor) {
+  const v = String(valor || '').toUpperCase().replace(/[\s-]/g, '');
+  const letras = 'TRWAGMYFPDXBNJZSQVHLCKE';
+  let m = v.match(/^(\d{8})([A-Z])$/);
+  if (m) return letras[Number(m[1]) % 23] === m[2];
+  m = v.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if (m) return letras[Number('XYZ'.indexOf(m[1]) + m[2]) % 23] === m[3];
+  return /^[A-Z0-9]{5,15}$/.test(v) && !/^\d{8}[A-Z]$/.test(v);
+}
+
+function comprobar() {
+  const c = centro();
+  if (estado.paso === 1) return c ? '' : 'Elige el centro.';
+  if (estado.paso === 2) {
+    if (c.recargoAmpa !== '' && !estado.socioAmpa) return 'Indica si sois socios del AMPA.';
+    for (let i = 0; i < estado.alumnos.length; i++) {
+      const a = estado.alumnos[i], n = estado.alumnos.length > 1 ? 'Alumno/a ' + (i + 1) + ': ' : '';
+      const may = t => n ? n + t : t.charAt(0).toUpperCase() + t.slice(1);
+      if (!a.nombre.trim() || !a.apellidos.trim()) return may('escribe el nombre y los apellidos.');
+      if (!a.nacimiento) return may('pon la fecha de nacimiento.');
+      if (c.pideCurso && !a.curso.trim()) return may('escribe el curso escolar.');
+      const o = opcionDe(a);
+      if (!o) return may('elige la actividad.');
+      if (o.precios.length > 1 && a.minutos === '') return may('elige la duración por semana.');
+    }
+    return '';
+  }
+  if (estado.paso === 3) {
+    const t = estado.tutor;
+    if (!t.nombre.trim() || !t.apellidos.trim()) return 'Escribe el nombre y los apellidos de la persona a la que se factura.';
+    if (!t.dni.trim()) return 'Escribe el DNI o NIE.';
+    if (!dniValido(t.dni)) return 'El DNI o NIE no es válido: revisa los números y la letra.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.email.trim())) return 'El email no es válido.';
+    if (t.telefono.replace(/[^\d]/g, '').length < 9) return 'El teléfono no es válido.';
+    if (!t.domicilio.trim()) return 'Escribe el domicilio.';
+    if (!/^\d{5}$/.test(t.cp.trim())) return 'El código postal tiene que tener 5 números.';
+    return '';
+  }
+  if (c.normas && !estado.normas) return 'Para inscribirte tienes que aceptar las normas del curso.';
+  if (!estado.fotos) return 'Indica si das permiso para fotos y vídeos.';
+  if (!estado.privacidad) return 'Para inscribirte tienes que aceptar la protección de datos.';
+  return '';
+}
+
+function siguiente() {
+  const web = app.querySelector('.trampa');
+  estado.web = web ? web.value : '';
+  estado.error = comprobar();
+  if (estado.error) { pintar(); const e = app.querySelector('.nota-error'); if (e) e.scrollIntoView({ block: 'center' }); return; }
+  if (estado.paso < PASOS) { estado.paso++; pintar(); window.scrollTo(0, 0); return; }
+  enviar();
+}
+
+function enviar() {
+  estado.enviando = true; pintar();
+  const datos = {
+    centroId: estado.centroId, socioAmpa: estado.socioAmpa, alumnos: estado.alumnos, tutor: estado.tutor,
+    contacto: estado.conContacto ? estado.contacto : {}, normas: estado.normas, privacidad: estado.privacidad,
+    fotos: estado.fotos, promociones: estado.promociones, origen: estado.origen, comentarios: estado.comentarios, web: estado.web
+  };
+  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(datos) })
+    .then(r => r.json())
+    .then(r => {
+      estado.enviando = false;
+      if (r && r.error) { estado.error = r.error; pintar(); return; }
+      estado.paso = 5; pintar();
+    })
+    .catch(() => { estado.enviando = false; estado.error = 'No se ha podido enviar: revisa la conexión e inténtalo de nuevo.'; pintar(); });
+}
+
+app.innerHTML = '<div class="tarjeta" style="text-align:center">Cargando…</div>';
+fetch(API + '?api=datos', { credentials: 'omit' })
+  .then(r => r.json())
+  .then(datos => {
+    D = datos;
+    D.centros = (D.centros || []).filter(c => c.opciones && c.opciones.length);   // Sin opciones, el centro no sale.
+    if (D.centros.length === 1) estado.centroId = D.centros[0].id;
+    pintar();
+  })
+  .catch(() => { app.innerHTML = '<div class="tarjeta">No se ha podido cargar la inscripción. Recarga la página en un momento; si sigue sin funcionar, escríbenos a tacet@pugamusic.com.</div>'; });
+</script>
+</body>
+</html>
