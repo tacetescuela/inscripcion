@@ -26,11 +26,10 @@
     input::placeholder, textarea::placeholder { color: var(--suave); opacity: 1; }
     .contenedor { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
     header { text-align: center; margin: 8px 0 16px; }
-    .logo { width: 150px; height: auto; mix-blend-mode: multiply; }
-    /* En oscuro: el azul marino del logo pasa a claro y su fondo blanco desaparece
-       (va después de la regla de arriba para que no la pise). */
-    @media (prefers-color-scheme: dark) { .logo { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; } }
-    header h1 { font-size: 20px; margin: 6px 0 0; }
+    .logo { width: 240px; max-width: 72%; height: auto; display: block; margin: 0 auto; }
+    /* En oscuro: el azul marino del logo (fondo transparente) pasa a azul claro. */
+    @media (prefers-color-scheme: dark) { .logo { filter: invert(1) hue-rotate(180deg); } }
+    header h1 { font-size: 20px; margin: 22px 0 0; }
     .suave { color: var(--suave); }
     .pequeno { font-size: 13px; }
     .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; margin-bottom: 12px; }
