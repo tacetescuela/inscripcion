@@ -316,15 +316,39 @@ function enlazar() {
   document.getElementById('siguiente').addEventListener('click', siguiente);
 }
 
-// Igual que en el servidor: DNI y NIE con su letra; pasaporte u otros documentos, se aceptan.
+// Igual que en el servidor. DNI y NIE con su letra (un DNI de 7 cifras se lee con un 0 delante);
+// pasaporte u otros documentos se aceptan si no parecen un DNI o NIE mal escrito.
 function dniValido(valor) {
-  const v = String(valor || '').toUpperCase().replace(/[\s-]/g, '');
+  const v = String(valor || '').toUpperCase().replace(/[\s.-]/g, '');
   const letras = 'TRWAGMYFPDXBNJZSQVHLCKE';
-  let m = v.match(/^(\d{8})([A-Z])$/);
+  let m = v.match(/^(\d{7,8})([A-Z])$/);
   if (m) return letras[Number(m[1]) % 23] === m[2];
   m = v.match(/^([XYZ])(\d{7})([A-Z])$/);
   if (m) return letras[Number('XYZ'.indexOf(m[1]) + m[2]) % 23] === m[3];
-  return /^[A-Z0-9]{5,15}$/.test(v) && !/^\d{8}[A-Z]$/.test(v);
+  if (/^\d+[A-Z]?$/.test(v) || /^[XYZ]\d+[A-Z]?$/.test(v)) return false;
+  return /^[A-Z0-9]{5,15}$/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
+}
+
+// Sin puntos seguidos («..com»), ni al principio o al final, y con un dominio de verdad.
+function emailValido(valor) {
+  const m = String(valor || '').trim().match(/^([^\s@]+)@([^\s@]+)$/);
+  if (!m) return false;
+  if (/^\.|\.$|\.\./.test(m[1]) || !/^[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+$/.test(m[1])) return false;
+  const partes = m[2].toLowerCase().split('.');
+  return partes.length >= 2 && partes.every(p => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(p)) && /^[a-z]{2,}$/.test(partes[partes.length - 1]);
+}
+
+// España: 9 cifras que empiezan por 6, 7, 8 o 9 (con +34 o sin él). Otros países: con + o 00 delante.
+function telefonoValido(valor) {
+  const t = String(valor || '').trim();
+  if (!/^\+?[\d\s().-]+$/.test(t)) return false;
+  let d = t.replace(/\D/g, '');
+  if (t.charAt(0) === '+' || d.slice(0, 2) === '00') {
+    if (d.slice(0, 2) === '00') d = d.slice(2);
+    if (d.slice(0, 2) === '34') return /^34[6789]\d{8}$/.test(d);
+    return d.length >= 8 && d.length <= 15;
+  }
+  return /^[6789]\d{8}$/.test(d);
 }
 
 function comprobar() {
@@ -349,10 +373,15 @@ function comprobar() {
     if (!t.nombre.trim() || !t.apellidos.trim()) return 'Escribe el nombre y los apellidos de la persona a la que se factura.';
     if (!t.dni.trim()) return 'Escribe el DNI o NIE.';
     if (!dniValido(t.dni)) return 'El DNI o NIE no es válido: revisa los números y la letra.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t.email.trim())) return 'El email no es válido.';
-    if (t.telefono.replace(/[^\d]/g, '').length < 9) return 'El teléfono no es válido.';
+    if (!emailValido(t.email)) return 'El email no es válido: revisa que esté bien escrito (por ejemplo, nombre@gmail.com).';
+    if (!telefonoValido(t.telefono)) return 'El teléfono no es válido: tienen que ser 9 cifras (o con el prefijo del país delante).';
     if (!t.domicilio.trim()) return 'Escribe el domicilio.';
     if (!/^\d{5}$/.test(t.cp.trim())) return 'El código postal tiene que tener 5 números.';
+    if (estado.conContacto) {
+      const o = estado.contacto;
+      if (o.email.trim() && !emailValido(o.email)) return 'El email de la persona de contacto no es válido: revisa que esté bien escrito.';
+      if (o.telefono.trim() && !telefonoValido(o.telefono)) return 'El teléfono de la persona de contacto no es válido.';
+    }
     return '';
   }
   if (c.normas && !estado.normas) return 'Para inscribirte tienes que aceptar las normas del curso.';
