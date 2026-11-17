@@ -86,7 +86,8 @@ const API = 'https://script.google.com/macros/s/AKfycbyaJseAShOSCAmxvFL4_tZcnK34
 let D = { abierta: false, centros: [] };
 const app = document.getElementById('app');
 const PASOS = 4;
-const ORIGENES = ['Ya era alumno/a de Tacet', 'Me lo recomendó otra familia', 'El colegio o el AMPA', 'Instagram', 'Google Maps', 'Otro'];
+const RECOMENDADA = 'Me lo recomendó otra familia';
+const ORIGENES = ['Ya era alumno/a de Tacet', RECOMENDADA, 'El colegio o el AMPA', 'Instagram', 'Google Maps', 'Otro'];
 
 const estado = {
   paso: 1, error: '', enviando: false,
@@ -95,7 +96,7 @@ const estado = {
   alumnos: [nuevoAlumno()],
   tutor: { nombre: '', apellidos: '', dni: '', domicilio: '', cp: '', email: '', telefono: '' },
   contacto: { nombre: '', apellidos: '', email: '', telefono: '' }, conContacto: false,
-  normas: false, privacidad: false, fotos: '', promociones: false, origen: '', comentarios: '', web: ''
+  normas: false, privacidad: false, fotos: '', promociones: false, origen: '', recomienda: '', comentarios: '', web: ''
 };
 
 function nuevoAlumno() { return { nombre: '', apellidos: '', nacimiento: '', curso: '', opcionId: '', minutos: '', preferencia: '', pasado: '', experiencia: '' }; }
@@ -273,6 +274,9 @@ function pasoFinal() {
   <div class="tarjeta">
     <div class="campo"><label>¿Cómo nos conociste?</label>
       <select data-k="origen"><option value="">Elige…</option>${ORIGENES.map(o => `<option ${estado.origen === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    ${estado.origen === RECOMENDADA ? `<div class="campo"><label>¿Qué familia os lo recomendó?</label>
+      <input data-k="recomienda" value="${esc(estado.recomienda)}" placeholder="Nombre de la madre, el padre o el alumno/a">
+      <span class="suave pequeno">Así le damos las gracias con un descuento.</span></div>` : ''}
     <div class="campo"><label>Si tienes algo que te gustaría comentarnos, puedes escribirlo aquí</label>
       <textarea data-k="comentarios" rows="3">${esc(estado.comentarios)}</textarea></div>
   </div>`;
@@ -295,6 +299,9 @@ function enlazar() {
       if (el.dataset.repintar) { estado.alumnos[Number(el.dataset.k.split('.')[1])].minutos = ''; estado.error = ''; pintar(); }
     });
   });
+  // «Me lo recomendó otra familia»: aparece la pregunta de qué familia.
+  const origen = app.querySelector('[data-k="origen"]');
+  if (origen) origen.addEventListener('change', () => pintar());
   app.querySelectorAll('input[name="centro"]').forEach(el => el.addEventListener('change', () => {
     if (estado.centroId !== el.value) { estado.alumnos.forEach(a => { a.opcionId = ''; a.minutos = ''; }); estado.socioAmpa = ''; }
     estado.centroId = el.value; estado.error = ''; pintar();
@@ -404,7 +411,8 @@ function enviar() {
   const datos = {
     centroId: estado.centroId, socioAmpa: estado.socioAmpa, alumnos: estado.alumnos, tutor: estado.tutor,
     contacto: estado.conContacto ? estado.contacto : {}, normas: estado.normas, privacidad: estado.privacidad,
-    fotos: estado.fotos, promociones: estado.promociones, origen: estado.origen, comentarios: estado.comentarios, web: estado.web
+    fotos: estado.fotos, promociones: estado.promociones, origen: estado.origen,
+    recomienda: estado.origen === RECOMENDADA ? estado.recomienda : '', comentarios: estado.comentarios, web: estado.web
   };
   fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(datos) })
     .then(r => r.json())
