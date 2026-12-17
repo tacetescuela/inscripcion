@@ -177,7 +177,7 @@ function pasoCentro() {
     <p class="preline" style="margin-top:0">${esc(D.intro)}</p>
     <h2>¿Dónde serán las clases?</h2>
     ${D.centros.map(x => `<label class="eleccion"><input type="radio" name="centro" value="${esc(x.id)}" ${x.id === estado.centroId ? 'checked' : ''}>
-      <span><strong>${esc(x.nombre)}</strong></span></label>`).join('')}
+      <span><strong>${esc(x.nombre)}</strong>${x.descripcion ? `<br><span class="suave pequeno">${esc(x.descripcion)}</span>` : ''}</span></label>`).join('')}
     ${c && c.aviso ? `<div class="aviso">${esc(c.aviso)}</div>` : ''}
   </div>`;
 }
